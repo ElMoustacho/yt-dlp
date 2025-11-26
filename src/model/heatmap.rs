@@ -32,16 +32,16 @@ impl HeatmapPoint {
 
 /// Represents the complete heatmap data for a video.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Heatmap {
+pub struct Heatmap(
     /// The collection of heatmap points covering the video timeline.
-    pub points: Vec<HeatmapPoint>,
-}
+    pub Vec<HeatmapPoint>,
+);
 
 impl Heatmap {
     /// Returns the heatmap point with the highest engagement value.
     /// This represents the most replayed segment of the video.
     pub fn most_engaged_segment(&self) -> Option<&HeatmapPoint> {
-        self.points.iter().max_by(|a, b| {
+        self.0.iter().max_by(|a, b| {
             a.value
                 .partial_cmp(&b.value)
                 .unwrap_or(std::cmp::Ordering::Equal)
@@ -58,7 +58,7 @@ impl Heatmap {
     ///
     /// The heatmap point containing the timestamp, or None if no point matches
     pub fn get_point_at_time(&self, timestamp: f64) -> Option<&HeatmapPoint> {
-        self.points
+        self.0
             .iter()
             .find(|point| point.contains_timestamp(timestamp))
     }
@@ -73,7 +73,7 @@ impl Heatmap {
     ///
     /// A vector of references to highly engaged segments
     pub fn get_highly_engaged_segments(&self, threshold: f64) -> Vec<&HeatmapPoint> {
-        self.points
+        self.0
             .iter()
             .filter(|point| point.value >= threshold)
             .collect()
@@ -94,7 +94,7 @@ impl fmt::Display for HeatmapPoint {
 // Implementation of the Display trait for Heatmap
 impl fmt::Display for Heatmap {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Heatmap(points={})", self.points.len())
+        write!(f, "Heatmap(points={})", self.0.len())
     }
 }
 
@@ -116,7 +116,7 @@ impl Hash for HeatmapPoint {
 // Implementation of Hash for Heatmap
 impl Hash for Heatmap {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        for point in &self.points {
+        for point in &self.0 {
             point.hash(state);
         }
     }
